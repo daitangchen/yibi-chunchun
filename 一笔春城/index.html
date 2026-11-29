@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一笔春城 · 长春 2027 大冬会项目图鉴</title>
+<meta name="description" content="长春 2027 第 33 届世界大学生冬季运动会 · 12 个大项 97 个小项项目图鉴。用会徽的一笔，写十二项冰雪。">
+<link rel="icon" href="assets/emblem.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <img class="mark" src="assets/emblem.png" alt="">
+  <div class="name"><em>一笔</em>春城</div>
+  <nav>
+    <a href="#events">十二项</a>
+    <a href="#lab">笔床</a>
+    <a href="#pals">伙伴</a>
+    <a href="#about">关于</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ 封面 ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Changchun 2027 · Winter Universiade</div>
+          <h1 class="h1">一笔<br><em>春城</em></h1>
+          <p class="lede">
+            从会徽「春长」的一笔里取出一支笔，配上一套可编辑的骨架，
+            让同一具骨架长出<b>十二种身体</b>。
+            这里是长春 2027 第 33 届世界大学生冬季运动会的<b>项目图鉴</b>：
+            12 个大项、97 个小项，一项一笔。
+          </p>
+          <div class="hero-meta">
+            <div><div class="k">DATES</div><div class="v">2027.01.15<span>—</span>25</div></div>
+            <div><div class="k">SPORTS</div><div class="v">12<span>个大项</span></div></div>
+            <div><div class="k">EVENTS</div><div class="v">97<span>个小项</span></div></div>
+            <div><div class="k">CITIES</div><div class="v">长春 · 吉林<span>双赛区</span></div></div>
+          </div>
+        </div>
+        <div class="radial" id="radial"></div>
+      </div>
+    </div>
+    <div class="scroll-cue">向下 · 逐项展开</div>
+  </section>
+
+  <div class="perf"></div>
+
+  <!-- ============ 十二项 ============ -->
+  <section class="sec" id="events">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">01 / SPORTS</div>
+        <h2 class="sec-title">十二项<small>Twelve Forms · One Brush</small></h2>
+        <p class="sec-note">
+          冰上 5 项、雪上 6 项、其他 1 项。每一枚图标都由同一支笔画成，
+          所以它们看上去像同一个人写的——因为骨架和笔都是同一套。
+        </p>
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="cards reveal" id="cards"></div>
+    </div>
+  </section>
+
+  <div class="perf"></div>
+
+  <!-- ============ 笔床 ============ -->
+  <section class="sec" id="lab">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">02 / BRUSH</div>
+        <h2 class="sec-title">笔床<small>The Brush Bench</small></h2>
+        <p class="sec-note">
+          笔的五个参数：粗细、倾斜、起笔、收笔、拖尾。
+          拖一拖，右上角的十二枚图标会一起变——这就是「同一支笔」的意思。
+        </p>
+      </div>
+      <div class="lab">
+        <div class="lab-stage" id="labStage"></div>
+        <div>
+          <div class="sliders" id="sliders"></div>
+          <div class="meter">
+            <div class="meter-row">
+              <div class="score" id="score">—</div>
+              <div class="lbl">一致性分<br><span style="color:var(--dim);font-size:11px">由线宽、端点、角度、留白、视觉重量五项加权</span></div>
+            </div>
+            <div class="bars" id="bars"></div>
+          </div>
+          <div class="lab-icons" id="labIcons"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="perf"></div>
+
+  <!-- ============ 伙伴 ============ -->
+  <section class="sec" id="pals">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">03 / MASCOTS</div>
+        <h2 class="sec-title">伙伴<small>Jibing &amp; Jixue</small></h2>
+        <p class="sec-note">
+          吉冰（梅花鹿）与吉雪（人参）。它们和上面的图标共用<b style="color:var(--text)">同一副骨架</b>——
+          打开「骨架透视」，你能看见它们和图标是同一组关节。
+        </p>
+      </div>
+      <div class="pals">
+        <div class="pal">
+          <div id="palJibing"></div>
+          <div class="nm"><b>吉冰</b><i>JIBING</i></div>
+          <div class="desc">梅花鹿 · 鹿角昂扬如林间新枝</div>
+          <div class="trait"><span>幅度 <b>1.15</b></span><span>回弹 <b>back-out</b></span><span>重心 <b>0.40</b></span></div>
+        </div>
+        <div class="pal-select" id="palSel"></div>
+        <div class="pal">
+          <div id="palJixue"></div>
+          <div class="nm"><b>吉雪</b><i>JIXUE</i></div>
+          <div class="desc">人参 · 蓝绿围巾寓意松花江水</div>
+          <div class="trait"><span>幅度 <b>0.92</b></span><span>回弹 <b>sine</b></span><span>重心 <b>0.55</b></span></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:18px">
+        <button class="skel-btn" id="skelBtn" style="max-width:260px;margin:0 auto">骨架透视 · OFF</button>
+      </div>
+      <p class="pal-note" id="palNote"></p>
+    </div>
+  </section>
+
+  <div class="perf"></div>
+
+  <!-- ============ 关于 ============ -->
+  <section class="sec" id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">04 / ABOUT</div>
+        <h2 class="sec-title">关于这一笔<small>Method &amp; Credits</small></h2>
+        <p class="sec-note">本站是一个课程作业，也是一次「把视觉规范变成可生成规则」的尝试。</p>
+      </div>
+      <div class="about">
+        <div class="emblem-card">
+          <img src="assets/emblem.png" alt="长春 2027 大冬会会徽「春长」">
+          <p><b style="color:var(--muted)">会徽「春长」</b><br>
+          由吉林艺术学院设计团队创作，主创设计师郭昱峰。<br>
+          以草书「长」字为基底，融合国际大体联「U」形标识，<br>
+          并融入电影胶片韵律与冰雪运动轨迹。<br>
+          <span style="color:var(--dim)">版权归长春大冬会执委会所有，此处仅作分析引用。</span></p>
+        </div>
+        <div>
+          <h5>为什么是「一笔」</h5>
+          <p>会徽的价值不在那张 PNG 里，而在它背后的<b>笔法</b>：起笔怎么顿、收笔怎么挑、中线两侧怎么不对称。把这些量出来，就得到一支<b>可继承的笔</b>。</p>
+          <p>再把运动员的身体抽象成 <b>17 个关节</b>，任何项目只是一组关节角。用那支笔画这副骨，就得到图标；把关节交给吉祥物，就得到伙伴。三样东西，一套数据。</p>
+          <div class="quote">「一支笔，能写多少东西？」<br>——本站全部图形都由同一支笔画成，包括这十二个项目、两个吉祥物，以及你正在看的这些笔画。</div>
+          <h5 style="margin-top:26px">本站用到的规则</h5>
+          <p>笔宽剖面 <b>w(t)</b>、中锋偏移 <b>asym=0.15</b>、允许角度集 <b>[0,30,45,60,90,120]</b>、配色「蓝白为主调、暖色 ≤10%」。一致性分由这五项的偏离程度加权得出。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="brand"><em>一笔</em>春城</div>
+    <div class="disc">
+      <b>非官方声明：</b>本站为吉林大学《AI 与社会》课程作业，属学术研究与概念设计，
+      非长春 2027 大冬会官方作品，与赛事执委会无隶属或合作关系。
+      会徽、吉祥物、火炬、奖牌等官方视觉元素的版权归长春大冬会执委会所有，此处仅作分析引用；
+      站内全部运动图形、吉祥物重绘稿均为本项目以「春长笔」参数化生成的原创概念稿。
+      <br><br>
+      <b>资料来源：</b>新华社《追光丨倒计时 300 天，长春大冬会“门面担当”集体上线》；
+      人民网吉林频道《2027长春大冬会会徽、吉祥物、赛事口号正式发布》；
+      新华网《倒计时100天 长春大冬会奖牌、火炬和官方服装发布》；吉林发布《12大项、97小项！长春大冬会比赛项目来啦》。
+      项目设置与场馆信息以组委会最终公布为准。
+    </div>
+    <div class="links">
+      <a href="#events">十二项</a><a href="#lab">笔床</a><a href="#pals">伙伴</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ 详情层 ============ -->
+<div class="detail" id="detail" role="dialog" aria-modal="true">
+  <div class="detail-in" id="detailIn"></div>
+</div>
+
+<script src="js/brush.js"></script>
+<script src="js/data-poses.js"></script>
+<script src="js/data-events.js"></script>
+<script src="js/figure.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
