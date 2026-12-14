@@ -1,6 +1,7 @@
-﻿# 期末项目工作区 · 长春 2027 大冬会 × AI 审美
+# 期末项目工作区 · 长春 2027 大冬会 × AI 审美
 
 > 状态：**作品已完成**。`一笔春城/index.html` 双击即可运行。
+> **在线访问 → https://daitangchen.github.io/yibi-chunchun/**
 
 ## 一句话
 
