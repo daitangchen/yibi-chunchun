@@ -51,7 +51,9 @@ def main():
 
     run("git", "init", "-b", BRANCH, "-q", cwd=tmp)
     run("git", "add", "-A", cwd=tmp)
-    run("git", "-c", "user.name=daitangchen", "-c", "user.email=daitangchen@users.noreply.github.com",
+    an = os.environ.get("GIT_AUTHOR_NAME", "author")
+    ae = os.environ.get("GIT_AUTHOR_EMAIL", "author@example.com")
+    run("git", "-c", "user.name=" + an, "-c", "user.email=" + ae,
         "commit", "-q", "-m", "deploy: 一笔春城 站点（来自 main:一笔春城/）", cwd=tmp)
 
     print("待发布：", run("git", "log", "--oneline", "-1", cwd=tmp))

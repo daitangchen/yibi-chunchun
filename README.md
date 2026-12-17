@@ -2,7 +2,7 @@
 
 > 状态：**作品已完成**。`一笔春城/index.html` 双击即可运行。
 > **在线访问 → https://daitangchen.github.io/yibi-chunchun/**
->  · 吉林大学  · 个人独立完成
+> 个人独立完成
 
 ## 一句话
 

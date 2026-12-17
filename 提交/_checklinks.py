@@ -2,7 +2,7 @@
 """检查包内所有 markdown 的相对链接与图片是否存在"""
 import os, re, io
 
-PKG = r"D:\JLU_subjects\AI and society\期末作业_"
+PKG = os.environ.get("PKG", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "期末作业"))
 IMG = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
 LNK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)")
 

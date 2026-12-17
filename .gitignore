@@ -27,5 +27,5 @@ node_modules/
 *.zip
 
 # 提交包（由 打包.py 生成）
-期末作业_/
+期末作业_*/
 submit/
