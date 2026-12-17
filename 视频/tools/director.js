@@ -1,11 +1,15 @@
-﻿/* ============================================================
+/* ============================================================
    director.js —— 视频导演脚本（注入了站点页面的时间轴）
    页面本身不动，这里只通过公开的 DOM 接口驱动：
-   滚动 / 开详情 / 切渲染模式 / 点吉祥物 / 拖滑块
+   滚动 / 开详情 / 切渲染模式 / 点吉祥物 / 拖滑块 / 切分类
    全部状态都是 t 的函数，所以逐帧采集是确定性的。
+
+   成片：220 秒（3:40）· 24fps · 配乐《我们在长春相遇》
    ============================================================ */
 (function () {
   'use strict';
+
+  var TOTAL = 220;
 
   /* ---------- 视频模式样式 ---------- */
   var css = document.createElement('style');
@@ -42,7 +46,7 @@
     '#vout h1 em{font-style:normal;color:#C8323C}',
     '#vout p{font:500 15px/2 "PingFang SC",sans-serif;color:#7D95B5;letter-spacing:.16em;margin-top:26px}',
     '#vout small{font:400 13px/2 "PingFang SC",sans-serif;color:#43597A;letter-spacing:.05em;margin-top:16px;',
-    '  max-width:760px;text-align:center}',
+    '  max-width:820px;text-align:center}',
     '#vscrim{position:fixed;left:0;right:0;bottom:0;height:262px;z-index:895;pointer-events:none;',
     '  background:linear-gradient(to top,rgba(4,9,16,.94) 0%,rgba(4,9,16,.72) 42%,rgba(4,9,16,0) 100%);opacity:0}',
     '#vgn{position:fixed;inset:0;z-index:890;pointer-events:none;opacity:0;',
@@ -63,7 +67,8 @@
     '<h1><em>一笔</em>春城</h1>' +
     '<p>用会徽的一笔，写十二项冰雪，画两个伙伴</p>' +
     '<small>非官方概念设计 · 吉林大学《AI 与社会》课程作业<br>' +
-    '会徽「春长」版权归长春大冬会执委会所有，此处仅作分析引用</small>';
+    '会徽「春长」版权归长春大冬会执委会所有，此处仅作分析引用<br>' +
+    '音乐：《我们在长春相遇》· 长春 2027 大冬会推广曲（bilibili @长春团团）</small>';
   document.body.appendChild(out);
 
   document.documentElement.style.scrollBehavior = 'auto';
@@ -93,13 +98,23 @@
     Y.events = Math.max(0, topOf('events') - 118);
     Y.lab = Math.max(0, topOf('lab') - 132);
     Y.pals = Math.max(0, topOf('pals') - 150);
+    Y.about = Math.max(0, topOf('about') - 96);
     Y.max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   }
 
-  /* ---------- 时间轴 ---------- */
+  function yval(v) {
+    if (v === 'events') return Y.events;
+    if (v === 'lab') return Y.lab;
+    if (v === 'pals') return Y.pals;
+    if (v === 'about') return Y.about;
+    return v;
+  }
+
+  /* ---------- 时间轴：滚动 ---------- */
   var SCROLL_KF = [
-    [0, 0], [11.0, 0], [16.6, 'events'], [24, 'events'], [49.5, 'events'],
-    [54.4, 'lab'], [57, 'lab'], [75, 'lab'], [79.6, 'pals'], [90, 'pals']
+    [0, 0], [24, 0], [30, 'events'], [131, 'events'],
+    [137, 'lab'], [178, 'lab'], [184, 'pals'], [200, 'pals'],
+    [206, 'about'], [220, 'about']
   ];
   function scrollAt(t) {
     var a = SCROLL_KF[0], b = SCROLL_KF[0];
@@ -107,79 +122,146 @@
       if (t >= SCROLL_KF[i][0] && t <= SCROLL_KF[i + 1][0]) { a = SCROLL_KF[i]; b = SCROLL_KF[i + 1]; break; }
     }
     if (t > SCROLL_KF[SCROLL_KF.length - 1][0]) { a = b = SCROLL_KF[SCROLL_KF.length - 1]; }
-    var ya = a[1] === 'events' ? Y.events : a[1] === 'lab' ? Y.lab : a[1] === 'pals' ? Y.pals : a[1];
-    var yb = b[1] === 'events' ? Y.events : b[1] === 'lab' ? Y.lab : b[1] === 'pals' ? Y.pals : b[1];
-    return lerp(ya, yb, ss(seg(t, a[0], b[0])));
+    return lerp(yval(a[1]), yval(b[1]), ss(seg(t, a[0], b[0])));
   }
 
+  /* ---------- 时间轴：详情 ---- */
+  var DETAILS = [
+    { id: 'speed-skating',  t0: 69.0,  t1: 92.0 },
+    { id: 'curling',        t0: 93.0,  t1: 108.0 },
+    { id: 'figure-skating', t0: 109.0, t1: 122.0 },
+    { id: 'snowboard',      t0: 123.0, t1: 131.0 }
+  ];
+  function detailAt(t) {
+    for (var i = 0; i < DETAILS.length; i++) if (t >= DETAILS[i].t0 && t < DETAILS[i].t1) return DETAILS[i].id;
+    return null;
+  }
+
+  /* 渲染模式（仅详情层打开时生效） */
+  var MODES = [
+    [80, 84, 'bone'], [84, 88, 'fill'], [88, 92, 'brush'],   // 速度滑冰：三种穿法
+    [126, 131, 'bone']                                        // 单板滑雪：裸骨
+  ];
+  function modeAt(t) {
+    for (var i = 0; i < MODES.length; i++) if (t >= MODES[i][0] && t < MODES[i][1]) return MODES[i][2];
+    return 'brush';
+  }
+
+  /* 吉祥物（仅详情层打开时生效） */
+  var PALS = [[101, 108, 'jibing'], [118, 122, 'jixue']];
+  function palAt(t) {
+    for (var i = 0; i < PALS.length; i++) if (t >= PALS[i][0] && t < PALS[i][1]) return PALS[i][2];
+    return null;
+  }
+
+  /* ---------- 时间轴：分类筛选 ---------- */
+  function filterAt(t) {
+    if (t >= 44 && t < 50) return '冰上';
+    if (t >= 50 && t < 56) return '雪上';
+    if (t >= 56 && t < 62) return '其他';
+    return '全部';
+  }
+
+  /* ---------- 时间轴：伙伴区选项目 + 骨架透视 ---------- */
+  var PAL_PICK = [[184, 192, 'speed-skating'], [192, 197, 'curling'], [197, 200, 'snowboard']];
+  function palPickAt(t) {
+    var cur = 'speed-skating';
+    for (var i = 0; i < PAL_PICK.length; i++) if (t >= PAL_PICK[i][0] && t < PAL_PICK[i][1]) cur = PAL_PICK[i][2];
+    return cur;
+  }
+
+  /* ---------- 字幕 ---------- */
   var CAPTIONS = [
-    [0.4, 5.6, '一支笔，能写多少东西？'],
-    [6.0, 11.0, '长春 2027 · 第 33 届世界大学生冬季运动会'],
-    [11.6, 17.6, '12 个大项 · 97 个小项 · 双赛区'],
-    [18.2, 24.0, '每一项，都出自<b>同一支笔</b>'],
-    [24.6, 30.6, '点开任意一项，是一份完整的项目介绍'],
-    [31.4, 40.8, '同一具骨架，<b>三种穿法</b>'],
-    [41.4, 49.0, '连吉祥物，也是这副骨头'],
-    [49.8, 56.8, '这支笔不是风格，是<b>参数</b>'],
-    [57.4, 66.8, '拖一下，十二项一起变'],
-    [67.4, 74.6, '调过头，系统会立刻告诉你'],
-    [79.8, 84.2, '一副骨架，两种性格'],
-    [84.4, 84.7, '']
+    [3.0, 10.0, '一支笔，能写出多少东西？'],
+    [10.5, 19.0, '长春 2027 · 第 33 届世界大学生冬季运动会'],
+    [19.5, 27.0, '12 个大项 · 97 个小项 · 双赛区'],
+    [31.0, 43.0, '每一项，都出自<b>同一支笔</b>'],
+    [44.5, 50.0, '冰上 5 项 · 全部在长春主赛区'],
+    [50.5, 56.0, '雪上 6 项 · 横跨长春与吉林市'],
+    [56.5, 62.0, '其他 1 项 · 冬季越野跑'],
+    [70.0, 80.0, '点开任意一项 —— 一份完整的项目介绍'],
+    [80.5, 92.0, '同一具骨架，<b>三种穿法</b>'],
+    [93.5, 101.0, '冰壶 · 冰上的「国际象棋」'],
+    [101.5, 108.0, '连吉祥物，也是这副骨头'],
+    [109.5, 118.0, '花样滑冰 · 燕式平衡'],
+    [118.5, 122.0, '换个项目，还是同一支笔'],
+    [123.5, 131.0, '单板滑雪 · 板上的风格之争'],
+    [138.0, 148.0, '这支笔不是风格，是<b>参数</b>'],
+    [148.5, 154.0, '拖一下，十二项一起变'],
+    [158.5, 164.0, '角度也算分 · 命中率开始下降'],
+    [168.5, 176.0, '调过头，系统会立刻告诉你'],
+    [185.0, 194.0, '一副骨架，<b>两种性格</b>'],
+    [194.5, 200.0, '换一个项目，两个伙伴一起换姿态'],
+    [206.0, 209.0, '关于这一笔 · 从会徽到一套可生成的图形语言']
   ];
 
   /* ---------- 状态推进 ---------- */
-  var S = { scroll: -1, detail: null, mode: null, pal: null, w: -1, tail: -1, ent: -1, skel: false };
+  var S = { scroll: -1, detail: null, mode: null, pal: null, w: -1, tail: -1, ent: -1, sl: -1,
+            skel: false, filter: null, palpick: null };
 
   function apply(t) {
     /* 滚动 */
     var y = scrollAt(t);
     if (Math.abs(y - S.scroll) > 0.4) { window.scrollTo(0, y); S.scroll = y; }
 
+    /* 分类筛选 */
+    var wantFilter = filterAt(t);
+    if (wantFilter !== S.filter) {
+      click('.chip[data-cat="' + wantFilter + '"]');
+      S.filter = wantFilter;
+    }
+
     /* 详情层 */
-    var wantDetail = (t >= 25.4 && t < 49.6) ? 'speed-skating' : null;
+    var wantDetail = detailAt(t);
     if (wantDetail !== S.detail) {
       if (wantDetail) { click('.card[data-id="' + wantDetail + '"]'); }
       else if (S.detail) { click('#dClose'); }
       S.detail = wantDetail; S.mode = null; S.pal = null;
     }
 
-    /* 渲染模式 */
     if (S.detail) {
-      var mode = 'brush';
-      if (t >= 32.2 && t < 35.4) mode = 'bone';
-      else if (t >= 35.4 && t < 38.6) mode = 'fill';
+      /* 渲染模式 */
+      var mode = modeAt(t);
       if (mode !== S.mode) {
         var b = $('#dModes .mode[data-m="' + mode + '"]');
         if (b) b.click();
         S.mode = mode;
       }
       /* 吉祥物 */
-      var pal = null;
-      if (t >= 42.2 && t < 45.0) pal = 'jibing';
-      else if (t >= 45.0 && t < 48.0) pal = 'jixue';
+      var pal = palAt(t);
       if (pal !== S.pal) {
-        if (S.pal) click(S.pal === 'jibing' ? '#dJibing' : '#dJixue');   // 关掉旧的
-        if (pal) click(pal === 'jibing' ? '#dJibing' : '#dJixue');        // 开新的
+        if (S.pal) click(S.pal === 'jibing' ? '#dJibing' : '#dJixue');
+        if (pal) click(pal === 'jibing' ? '#dJibing' : '#dJixue');
         S.pal = pal;
       }
     }
 
+    /* 伙伴区选项目 */
+    var pp = palPickAt(t);
+    if (pp !== S.palpick) {
+      click('#palSel button[data-id="' + pp + '"]');
+      S.palpick = pp;
+    }
+
     /* 骨架透视 */
-    var wantSkel = (t >= 81.4 && t < 84.4);
+    var wantSkel = (t >= 187 && t < 200);
     if (wantSkel !== S.skel) { click('#skelBtn'); S.skel = wantSkel; }
 
-    /* 笔参数 */
-    var w = 0.5, tl = 0.9, en = 0.55;
-    if (t >= 58.0 && t < 63.4) { w = lerp(0.5, 0.97, ss(seg(t, 58.4, 62.6))); }
-    else if (t >= 63.4 && t < 67.0) { w = lerp(0.97, 0.28, ss(seg(t, 63.4, 66.4))); }
-    else if (t >= 67.0 && t < 76.0) {
-      w = lerp(0.28, 0.5, ss(seg(t, 67.0, 69.2)));
-      var k = t < 71.0 ? ss(seg(t, 68.6, 70.6)) : 1 - ss(seg(t, 72.0, 74.2));
+    /* 笔参数：权重 / 倾斜 / 起笔 / 拖尾 */
+    var w = 0.5, tl = 0.9, en = 0.55, sl = 0;
+    if (t >= 139 && t < 148)      w = lerp(0.50, 0.97, ss(seg(t, 139, 146)));
+    else if (t >= 148 && t < 154) w = lerp(0.97, 0.30, ss(seg(t, 148, 153)));
+    else if (t >= 154 && t < 158) w = lerp(0.30, 0.50, ss(seg(t, 154, 157)));
+    if (t >= 158 && t < 164)      sl = lerp(0, 14, ss(seg(t, 158, 163)));
+    else if (t >= 164 && t < 168) sl = lerp(14, 0, ss(seg(t, 164, 167)));
+    if (t >= 168 && t < 180) {
+      var k = t < 174 ? ss(seg(t, 168, 172)) : 1 - ss(seg(t, 176, 179));
       tl = lerp(0.9, 1.6, k); en = lerp(0.55, 1.0, k);
     }
     if (Math.abs(w - S.w) > 1e-3) { setSlider('weight', w); S.w = w; }
     if (Math.abs(tl - S.tail) > 1e-3) { setSlider('tail', tl); S.tail = tl; }
     if (Math.abs(en - S.ent) > 1e-3) { setSlider('entry', en); S.ent = en; }
+    if (Math.abs(sl - S.sl) > 1e-3) { setSlider('slant', sl); S.sl = sl; }
 
     /* 封面图标入场 */
     var icons = $$('.radial .c-icon');
@@ -194,20 +276,21 @@
       if (t >= CAPTIONS[c][0] && t <= CAPTIONS[c][1]) { txt = CAPTIONS[c][2]; break; }
     }
     if (cap.innerHTML !== txt) cap.innerHTML = txt;
-    var vis = $('.detail.open') ? 0 : 1;
+    var vis = 1;   /* 详情页也显示字幕 */
     cap.style.opacity = (txt ? vis * 0.96 : 0).toFixed(3);
     scrim.style.opacity = (txt ? vis * 1 : 0).toFixed(3);
 
-    mark.style.opacity = clamp((t - 1.2) / 1.2, 0, 1) * 0.9 * (t > 84.4 ? Math.max(0, 1 - (t - 84.4) / 1.2) : 1);
+    mark.style.opacity = clamp((t - 1.2) / 1.2, 0, 1) * 0.9 *
+      (t > 209 ? Math.max(0, 1 - (t - 209) / 1.2) : 1);
     gn.style.opacity = 1;
 
     /* 进度条 */
-    bar.style.opacity = (t > 2 && t < 88) ? '0.85' : '0';
-    bar.style.width = (clamp(t / 90, 0, 1) * 100).toFixed(2) + '%';
+    bar.style.opacity = (t > 2 && t < 218) ? '0.85' : '0';
+    bar.style.width = (clamp(t / TOTAL, 0, 1) * 100).toFixed(2) + '%';
 
     /* 落版 */
     var o = 0;
-    if (t >= 84.6) o = clamp((t - 84.6) / 1.4, 0, 1);
+    if (t >= 209) o = clamp((t - 209) / 1.4, 0, 1);
     out.style.opacity = o.toFixed(3);
   }
 
@@ -220,7 +303,3 @@
     });
   };
 })();
-
-
-
-
